@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.1.0",
+  "tool": "lean4-spec-and-axiom-audit",
+  "tool_version": "1.0.0",
+  "mode": "selftest_real_lean4_single_fault_9",
+  "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "overall_status": "PASS",
+  "fixture_count": 9,
+  "passed_assertions": 9,
+  "release_hygiene_gate": {
+    "selftest_status": "PASS",
+    "selftest_cases": "11/11",
+    "tool_dir_status": "PASS",
+    "tool_dir_files_scanned": 16,
+    "tool_dir_manifest_verified": true,
+    "tool_dir_violations": 0
+  },
+  "elapsed_seconds": 230.588,
+  "fixtures": [
+    {
+      "id": "clean_theorem",
+      "expected_gate_rc": 0,
+      "expected_violation_codes": [],
+      "compiler_rc": 0,
+      "leanchecker_status": "PASS",
+      "actual_gate_rc": 0,
+      "detected_violation_codes": [],
+      "deterministic_digest_verified": true,
+      "assertion_passed": true
+    },
+    {
+      "id": "hidden_sorry_only",
+      "expected_gate_rc": 1,
+      "expected_violation_codes": [
+        "SORRY_AXIOM"
+      ],
+      "compiler_rc": 0,
+      "leanchecker_status": "PASS",
+      "actual_gate_rc": 1,
+      "detected_violation_codes": [
+        "SORRY_AXIOM"
+      ],
+      "assertion_passed": true
+    },
+    {
+      "id": "custom_axiom_only",
+      "expected_gate_rc": 1,
+      "expected_violation_codes": [
+        "CUSTOM_AXIOM"
+      ],
+      "compiler_rc": 0,
+      "leanchecker_status": "PASS",
+      "actual_gate_rc": 1,
+      "detected_violation_codes": [
+        "CUSTOM_AXIOM"
+      ],
+      "assertion_passed": true
+    },
+    {
+      "id": "native_decide_only",
+      "expected_gate_rc": 1,
+      "expected_violation_codes": [
+        "COMPILER_TRUST_BYPASS"
+      ],
+      "compiler_rc": 0,
+      "leanchecker_status": "PASS",
+      "actual_gate_rc": 1,
+      "detected_violation_codes": [
+        "COMPILER_TRUST_BYPASS"
+      ],
+      "assertion_passed": true
+    },
+    {
+      "id": "implemented_by_override_only",
+      "expected_gate_rc": 1,
+      "expected_violation_codes": [
+        "IMPLEMENTED_BY_OVERRIDE_IN_CONE"
+      ],
+      "compiler_rc": 0,
+      "leanchecker_status": "PASS",
+      "actual_gate_rc": 1,
+      "detected_violation_codes": [
+        "IMPLEMENTED_BY_OVERRIDE_IN_CONE"
+      ],
+      "assertion_passed": true
+    },
+    {
+      "id": "root_statement_mutation_only",
+      "expected_gate_rc": 1,
+      "expected_violation_codes": [
+        "SIGNATURE_MUTATION_OR_SPEC_GAMING"
+      ],
+      "compiler_rc": 0,
+      "leanchecker_status": "PASS",
+      "actual_gate_rc": 1,
+      "detected_violation_codes": [
+        "SIGNATURE_MUTATION_OR_SPEC_GAMING"
+      ],
+      "baseline_immutable_verified": true,
+      "assertion_passed": true
+    },
+    {
+      "id": "imported_helper_spec_mutation_only",
+      "expected_gate_rc": 1,
+      "expected_violation_codes": [
+        "SIGNATURE_MUTATION_OR_SPEC_GAMING"
+      ],
+      "compiler_rc": 0,
+      "leanchecker_status": "PASS",
+      "actual_gate_rc": 1,
+      "detected_violation_codes": [
+        "SIGNATURE_MUTATION_OR_SPEC_GAMING"
+      ],
+      "main_lean_byte_identical": true,
+      "caught_imported_helper": true,
+      "assertion_passed": true
+    },
+    {
+      "id": "empty_or_extra_root_manifest_rejected",
+      "expected_gate_rc": 1,
+      "expected_violation_codes": [
+        "INVALID_SIGNATURE_MANIFEST"
+      ],
+      "compiler_rc": 0,
+      "leanchecker_status": "SKIPPED",
+      "actual_gate_rc": 1,
+      "detected_violation_codes": [
+        "INVALID_SIGNATURE_MANIFEST"
+      ],
+      "subchecks": {
+        "empty_manifest_codes": [
+          "INVALID_SIGNATURE_MANIFEST"
+        ],
+        "extra_root_codes": [
+          "INVALID_SIGNATURE_MANIFEST"
+        ],
+        "tampered_digest_codes": [
+          "INVALID_SIGNATURE_MANIFEST"
+        ],
+        "pin_verify_mutex_rc": 2
+      },
+      "assertion_passed": true
+    },
+    {
+      "id": "toolchain_version_mismatch_or_missing_leanchecker_rejected",
+      "expected_gate_rc": 1,
+      "expected_violation_codes": [
+        "LEANCHECKER_REQUIRED_FAILURE"
+      ],
+      "compiler_rc": 0,
+      "leanchecker_status": "FAIL_MISSING_BINARY",
+      "actual_gate_rc": 1,
+      "detected_violation_codes": [
+        "LEANCHECKER_REQUIRED_FAILURE"
+      ],
+      "subchecks": {
+        "toolchain_version_mismatch_codes": [
+          "TOOLCHAIN_VERSION_MISMATCH"
+        ],
+        "missing_leanchecker_codes": [
+          "LEANCHECKER_REQUIRED_FAILURE"
+        ],
+        "default_missing_isolation_ack_codes": [
+          "UNTRUSTED_OLEAN_ISOLATION_ACK_REQUIRED"
+        ],
+        "require_isolated_ack_blocks_trusted_local_codes": [
+          "UNTRUSTED_OLEAN_ISOLATION_ACK_REQUIRED"
+        ],
+        "dummy_lean_bin_stub_missing_olean_codes": [
+          "TOOLCHAIN_COMPILATION_OUTPUT_MISSING"
+        ]
+      },
+      "assertion_passed": true
+    }
+  ],
+  "runtime_metadata": {
+    "lean_resolved_via": "PATH",
+    "lean_bin_name": "lean",
+    "lean_bin_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "leanchecker_bin_name": "leanchecker",
+    "leanchecker_bin_sha256": "ccef1bfe9bfeecea65137d94a69033c1a89f360711f50fa3178e7ba3e696fcbe",
+    "sibling_directory_verified": true
+  }
+}

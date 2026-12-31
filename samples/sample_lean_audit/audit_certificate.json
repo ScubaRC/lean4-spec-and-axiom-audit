@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.1.0",
+  "tool": "lean4-spec-and-axiom-audit",
+  "tool_version": "1.0.0",
+  "digest_notice": "Unsigned deterministic SHA-256 content digest over canonical sorted JSON audit fields (excludes volatile host filesystem paths and wall-clock timings); not a cryptographic PKI signature and not a proof of semantic specification completeness.",
+  "isolation_security_notice": "Lean.importModules(loadExts := true) memory-maps .olean files and executes @[init] initializers. Non-stdlib .olean imports are refused by default before initializer execution unless --isolated-container-ack (operator attestation only; NOT an enforced OS/container sandbox) or --allow-unisolated-trusted-local is passed. Never load pre-supplied untrusted .olean binaries: delete all .olean* files and cold-build from source inside an actual disposable, network-disabled, secret-free container or VM.",
+  "toctou_scope_notice": "Pre/post transitive .olean SHA-256 checks bound observed on-disk start and end bytes only; they do not prove absence of transient mid-run file replacement and restoration or alternate execution paths.",
+  "isolation_mode": "operator_attested_isolated_container",
+  "isolation_note": "Operator attestation only; CLI does not enforce OS sandboxing.",
+  "verdict": "PASS",
+  "toolchain": {
+    "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+    "lean_internal_version": "4.34.1",
+    "auditor_metaprogram_sha256": "c3f4a3ea1db1a3c1725aabf6c122b19ca196738e2925c40283c1ef1698e39242"
+  },
+  "audited_modules": [
+    "SampleProtocolSpec"
+  ],
+  "closure_summary": {
+    "total_modules_in_closure": 650,
+    "total_artifact_files_hashed": 1948,
+    "non_stdlib_artifacts": {
+      "SampleProtocolSpec": {
+        "olean": {
+          "bytes": 6336,
+          "sha256": "48faeba755de3bdb4c065f1bfb6a64a556204247904456372c6b57ba0a1c640d"
+        }
+      }
+    },
+    "full_closure_manifest_sha256": "923a9e18f663ee896d25b015b07b624d7a53ae65f8c503fe60c94d84e064481a",
+    "pre_post_toctou_verified": true
+  },
+  "missing_modules": [],
+  "missing_roots": [],
+  "counts": {
+    "unresolved_constants": 0,
+    "signature_targets": 1,
+    "reachable_kernel_declarations": 68,
+    "owned_theorems": 1,
+    "owned_declarations": 2,
+    "modules_requested": 1,
+    "loaded_modules_total": 650,
+    "axiom_collection_discrepancies": 0,
+    "audit_roots": 2
+  },
+  "axiom_crosscheck": {
+    "unresolved_constants": [],
+    "discrepancies": []
+  },
+  "axioms": {
+    "sorry_roots": [],
+    "sorry_ax_hits": [],
+    "reachable_axioms": [],
+    "custom_axioms": [],
+    "custom_axiom_roots": [],
+    "compiler_trust_roots": [],
+    "compiler_trust_axioms": [],
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "overrides": {
+    "unsafe_constants": [],
+    "stdlib_runtime_bindings_disclosed": [
+      {
+        "name": "Nat.add",
+        "module": "Init.Prelude",
+        "mechanism": "extern"
+      }
+    ],
+    "forbidden_opaque_constants": [],
+    "forbidden_implemented_by": [],
+    "forbidden_extern": [],
+    "total_forbidden_overrides": 0
+  },
+  "constructive_budget": {
+    "requested": true,
+    "zorn_declarations": [],
+    "zorn_count": 0,
+    "ultrafilter_declarations": [],
+    "ultrafilter_count": 0,
+    "enabled": true,
+    "classical_choice_roots": [],
+    "classical_choice_root_count": 0,
+    "classical_choice_in_cone": false,
+    "algebraic_closure_declarations": [],
+    "algebraic_closure_count": 0,
+    "limits": {
+      "classical_choice_roots": 0,
+      "ultrafilter": 0,
+      "algebraic_closure": 0,
+      "zorn": 0
+    },
+    "exceeded": []
+  },
+  "signature_verification": {
+    "status": "PINNED",
+    "pinned_manifest_sha256": "369bd78e38f2177f4fbac4bb6c5b177ed1701939406fb6b625126e27ba8acf9d",
+    "pinned_count": 1,
+    "live_signature_count": 1,
+    "allow_extra_roots": false,
+    "allow_toolchain_override": false,
+    "manifest_errors": [],
+    "mismatches": []
+  },
+  "leanchecker": {
+    "status": "PASS",
+    "failed_count": 0,
+    "modules": [
+      {
+        "module": "SampleProtocolSpec",
+        "return_code": 0,
+        "passed": true
+      }
+    ]
+  },
+  "root_axiom_summaries": [
+    {
+      "root": "SampleProtocolSpec.modulus_succ_valid",
+      "module": "SampleProtocolSpec",
+      "dag_axioms": [],
+      "collect_axioms": [],
+      "axioms_match": true,
+      "axioms": []
+    }
+  ],
+  "signatures": [
+    {
+      "name": "SampleProtocolSpec.modulus_succ_valid",
+      "module": "SampleProtocolSpec",
+      "kind": "thm",
+      "is_unsafe": false,
+      "level_params": [],
+      "pp_display": "\u2200 (k : Nat), SampleProtocolSpec.NonZeroModulus (k + 1)",
+      "pp_canonical": "\u2200 (k : Nat), SampleProtocolSpec.NonZeroModulus (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) k (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))",
+      "pp_display_sha256": "02baccc6c5eee65d1f4d88eac0346b8a615580cdd43557e5fad9fb12cfbceed5",
+      "pp_canonical_sha256": "0f3d6245a492dea9b6e9db00f157e7eabf23881e85c9976452b28e001ae9fd32",
+      "alpha_type_sha256": "7389f6d5f33fbf6fc17a56613c2286aaf90f5187a96a9363aa03dc8c203f0d91",
+      "spec_deps_count": 1,
+      "spec_deps_sha256": "03ba1f22c6205638ee1ba0df6c5a15b26ab049cc931fca653a73e45c193c6f8a",
+      "spec_deps": [
+        {
+          "name": "SampleProtocolSpec.NonZeroModulus",
+          "module": "SampleProtocolSpec",
+          "kind": "defn",
+          "is_unsafe": false,
+          "implemented_by": "",
+          "is_extern": false,
+          "level_params": [],
+          "type_ast_sha256": "491c87f6f85f3b07fe7f160303438db820a430f01e4b7735a8297ec817d88a49",
+          "value_ast_sha256": "2b4efde95aa95ac10a9a056933e65902e9b81676a2fdc73a436f99ec8f4d654d"
+        }
+      ],
+      "signature_lock_sha256": "12cbb5b7719d06a7b2ca0e04d5b17adde93773fcf2c6b8d2bea60150bb02bf1c"
+    }
+  ],
+  "warnings": [],
+  "violations": [],
+  "certificate_content_sha256": "813e03001022ba06374a008ad0e01447bda5ecf5f4e56edf91102b9e1db57d52",
+  "runtime_metadata": {
+    "elapsed_seconds": 85.753,
+    "lean_resolved_via": "PATH",
+    "lean_bin_name": "lean",
+    "lean_bin_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "leanchecker_bin_name": "leanchecker",
+    "leanchecker_bin_sha256": "ccef1bfe9bfeecea65137d94a69033c1a89f360711f50fa3178e7ba3e696fcbe",
+    "search_paths_count": 1,
+    "search_paths_rel": [
+      "lean_build_lib"
+    ],
+    "pinned_file_rel": "pinned_signatures.json",
+    "non_stdlib_artifacts_rel": {
+      "SampleProtocolSpec": "lean_build_lib/SampleProtocolSpec.olean"
+    },
+    "leanchecker_run_details": [
+      {
+        "module": "SampleProtocolSpec",
+        "return_code": 0,
+        "passed": true,
+        "elapsed_seconds": 72.496
+      }
+    ]
+  }
+}

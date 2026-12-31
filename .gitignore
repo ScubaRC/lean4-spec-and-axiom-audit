@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.olean*
+*.ilean
+*.ilean.*
+audit_report*.json
+audit_report*.md
+/audit_certificate*.json
+/audit_summary*.md
+/selftest_report*.json
+.DS_Store

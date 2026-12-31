@@ -1,0 +1,197 @@
+name: "Lean 4 Kernel Specification & Axiom Audit"
+description: "Machine-checked Lean 4 .olean axiom cross-check, compiler-trust/override detector, start/end closure hash check, and pinned-statement AST regression gate."
+author: "Timothy Herbin (Scuba Research Collective)"
+
+# SECURITY, ISOLATION, & SCOPE DISCLOSURES:
+# 1. `Lean.importModules (... loadExts := true)` memory-maps `.olean` binaries and executes
+#    Lean `@[init]` initializers. By default (`isolated-container-ack: "false"`,
+#    `allow-unisolated-trusted-local: "false"`), both this action and the underlying CLI fail
+#    closed (`exit 1`, `UNTRUSTED_OLEAN_ISOLATION_ACK_REQUIRED`) strictly BEFORE loading any
+#    non-stdlib `.olean` or executing initializers unless an explicit isolation mode is selected:
+#    - Standard network-enabled GitHub-hosted runners (e.g. `runs-on: ubuntu-latest`) auditing
+#      self-compiled trusted first-party project code MUST set
+#      `allow-unisolated-trusted-local: "true"` (with `isolated-container-ack: "false"`) and
+#      MUST NOT set `isolated-container-ack: "true"`.
+#    - `isolated-container-ack: "true"` (optionally paired with `require-isolated-ack: "true"`
+#      to forbid `allow-unisolated-trusted-local`) MUST ONLY be set when actually running inside
+#      a network-disabled, secret-free isolated container or namespace (e.g. `container:` with
+#      `options: --network=none`, `docker run --network=none`, or Linux `unshare -rn`).
+# 2. `isolated-container-ack` is an OPERATOR ATTESTATION ONLY — it does NOT create or enforce
+#    an OS, container, or VM sandbox. Never load pre-supplied untrusted `.olean` binaries:
+#    delete all `.olean*` files (`find . -name '*.olean*' -delete`) and perform a clean cold
+#    build from `.lean` source before invoking this action.
+# 3. Pre/post transitive `.olean` SHA-256 checks bound observed on-disk start/end bytes only
+#    and do not prove absence of transient mid-run file replacement+restoration or alternate
+#    execution paths.
+# 4. `certificate_content_sha256` and `content_sha256` are unsigned deterministic SHA-256
+#    content digests (not cryptographic PKI signatures and not proofs of semantic completeness).
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  modules:
+    description: "Comma-separated list of compiled Lean 4 module names to audit (e.g. 'MyPkg.SecurityBounds,MyPkg.Main')."
+    required: true
+  roots:
+    description: "Optional comma-separated list of root theorem/declaration names (defaults to all declarations owned by target modules)."
+    required: false
+    default: ""
+  lean-path:
+    description: "Optional colon-separated .olean search path (defaults to LEAN_PATH or auto-detected .lake/build/lib/lean + .lake/packages/*/.lake/build/lib/lean)."
+    required: false
+    default: ""
+  require-lean-version:
+    description: "Optional exact Lean version string, semver (e.g. '4.34.1'), or 40-char commit SHA to enforce."
+    required: false
+    default: ""
+  allowed-axioms:
+    description: "Comma-separated list of permitted kernel axioms (default: 'propext,Classical.choice,Quot.sound'; pass 'none' for strictly constructive axiom-free mode)."
+    required: false
+    default: "propext,Classical.choice,Quot.sound"
+  constructive-budget:
+    description: "Set to 'true' to report constructive-mathematics dependency counts (Classical.choice, Ultrafilter, AlgebraicClosure, zorn)."
+    required: false
+    default: "false"
+  constructive-max:
+    description: "Optional hard limits on constructive dependencies (e.g. 'classical_choice_roots=0,ultrafilter=0,algebraic_closure=0,zorn=0')."
+    required: false
+    default: ""
+  verify-signatures:
+    description: "Optional path to a read-only pinned signatures.json manifest to detect statement or transitive non-core helper AST regressions."
+    required: false
+    default: ""
+  allow-extra-roots:
+    description: "Set to 'true' to permit audited root declarations not listed in verify-signatures."
+    required: false
+    default: "false"
+  allow-toolchain-override:
+    description: "Set to 'true' to allow verify-signatures across a toolchain diff (recorded as an unpinned warning)."
+    required: false
+    default: "false"
+  require-isolated-ack:
+    description: "Optional strict airgapped/untrusted-intake guard (default 'false'): when 'true', forbids allow-unisolated-trusted-local and requires isolated-container-ack: 'true'. Note: even when 'false', non-stdlib .olean loading still fails closed by default unless allow-unisolated-trusted-local or isolated-container-ack is 'true'."
+    required: false
+    default: "false"
+  isolated-container-ack:
+    description: "Operator attestation only (NOT an enforced OS sandbox; default 'false'). Set to 'true' ONLY when running inside an actually network-disabled, secret-free isolated container or namespace (e.g. container options '--network=none' or 'unshare -rn') after cold-building from source. NEVER set to 'true' on standard network-enabled GitHub-hosted runners."
+    required: false
+    default: "false"
+  allow-unisolated-trusted-local:
+    description: "Boolean opt-out (default 'false') for self-compiled trusted first-party .lean source on a standard network-enabled GitHub-hosted runner (e.g. ubuntu-latest) or local workstation (keep isolated-container-ack: 'false'). Forwarded as --allow-unisolated-trusted-local only when 'true'; rejected if require-isolated-ack is 'true'; never use on untrusted code or pre-supplied .olean binaries."
+    required: false
+    default: "false"
+  leanchecker:
+    description: "Set to 'true' to require independent kernel replay via sibling `leanchecker --fresh` (fails closed if missing or non-zero)."
+    required: false
+    default: "true"
+  output-json:
+    description: "Output path for the deterministic JSON audit certificate (unsigned deterministic SHA-256 content digest)."
+    required: false
+    default: "audit_certificate.json"
+  output-md:
+    description: "Output path for the Markdown audit summary."
+    required: false
+    default: "audit_summary.md"
+
+outputs:
+  verdict:
+    description: "Audit verdict ('PASS' or 'FAIL')."
+    value: ${{ steps.run_audit.outputs.verdict }}
+  certificate-path:
+    description: "Path to the emitted JSON audit certificate."
+    value: ${{ steps.run_audit.outputs.certificate_path }}
+  summary-path:
+    description: "Path to the emitted Markdown audit summary."
+    value: ${{ steps.run_audit.outputs.summary_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Verify Action Release Hygiene & Zero Pre-Supplied .olean Artifacts
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 "${GITHUB_ACTION_PATH}/verify_release_hygiene.py" --manifest "${GITHUB_ACTION_PATH}/SHA256SUMS.txt" "${GITHUB_ACTION_PATH}"
+
+    - name: Run Lean 4 Kernel Environment & Specification Audit
+      id: run_audit
+      shell: bash
+      env:
+        INPUT_MODULES: ${{ inputs.modules }}
+        INPUT_ROOTS: ${{ inputs.roots }}
+        INPUT_LEAN_PATH: ${{ inputs.lean-path }}
+        INPUT_REQUIRE_LEAN_VERSION: ${{ inputs.require-lean-version }}
+        INPUT_ALLOWED_AXIOMS: ${{ inputs.allowed-axioms }}
+        INPUT_CONSTRUCTIVE_BUDGET: ${{ inputs.constructive-budget }}
+        INPUT_CONSTRUCTIVE_MAX: ${{ inputs.constructive-max }}
+        INPUT_VERIFY_SIGNATURES: ${{ inputs.verify-signatures }}
+        INPUT_ALLOW_EXTRA_ROOTS: ${{ inputs.allow-extra-roots }}
+        INPUT_ALLOW_TOOLCHAIN_OVERRIDE: ${{ inputs.allow-toolchain-override }}
+        INPUT_REQUIRE_ISOLATED_ACK: ${{ inputs.require-isolated-ack }}
+        INPUT_ISOLATED_CONTAINER_ACK: ${{ inputs.isolated-container-ack }}
+        INPUT_ALLOW_UNISOLATED_TRUSTED_LOCAL: ${{ inputs.allow-unisolated-trusted-local }}
+        INPUT_LEANCHECKER: ${{ inputs.leanchecker }}
+        INPUT_OUTPUT_JSON: ${{ inputs.output-json }}
+        INPUT_OUTPUT_MD: ${{ inputs.output-md }}
+      run: |
+        set -uo pipefail
+        CMD=(python3 "${GITHUB_ACTION_PATH}/lean4_audit.py" audit
+          --module "${INPUT_MODULES}"
+          --allowed-axioms "${INPUT_ALLOWED_AXIOMS}"
+          --output-json "${INPUT_OUTPUT_JSON}"
+          --output-md "${INPUT_OUTPUT_MD}")
+
+        if [[ -n "${INPUT_ROOTS}" ]]; then
+          CMD+=(--root "${INPUT_ROOTS}")
+        fi
+        if [[ -n "${INPUT_LEAN_PATH}" ]]; then
+          CMD+=(--lean-path "${INPUT_LEAN_PATH}")
+        fi
+        if [[ -n "${INPUT_REQUIRE_LEAN_VERSION}" ]]; then
+          CMD+=(--require-lean-version "${INPUT_REQUIRE_LEAN_VERSION}")
+        fi
+        if [[ "${INPUT_CONSTRUCTIVE_BUDGET}" == "true" ]]; then
+          CMD+=(--constructive-budget)
+        fi
+        if [[ -n "${INPUT_CONSTRUCTIVE_MAX}" ]]; then
+          CMD+=(--constructive-max "${INPUT_CONSTRUCTIVE_MAX}")
+        fi
+        if [[ -n "${INPUT_VERIFY_SIGNATURES}" ]]; then
+          CMD+=(--verify-signatures "${INPUT_VERIFY_SIGNATURES}")
+        fi
+        if [[ "${INPUT_ALLOW_EXTRA_ROOTS}" == "true" ]]; then
+          CMD+=(--allow-extra-roots)
+        fi
+        if [[ "${INPUT_ALLOW_TOOLCHAIN_OVERRIDE}" == "true" ]]; then
+          CMD+=(--allow-toolchain-override)
+        fi
+        if [[ "${INPUT_REQUIRE_ISOLATED_ACK}" == "true" ]]; then
+          CMD+=(--require-isolated-ack)
+        fi
+        if [[ "${INPUT_ISOLATED_CONTAINER_ACK}" == "true" ]]; then
+          CMD+=(--isolated-container-ack)
+        fi
+        if [[ "${INPUT_ALLOW_UNISOLATED_TRUSTED_LOCAL}" == "true" ]]; then
+          CMD+=(--allow-unisolated-trusted-local)
+        fi
+        if [[ "${INPUT_LEANCHECKER}" == "true" ]]; then
+          CMD+=(--leanchecker)
+        fi
+
+        "${CMD[@]}"
+        RC=$?
+
+        if [[ -f "${INPUT_OUTPUT_MD}" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+          cat "${INPUT_OUTPUT_MD}" >> "${GITHUB_STEP_SUMMARY}"
+        fi
+
+        VERDICT="FAIL"
+        if [[ ${RC} -eq 0 ]]; then
+          VERDICT="PASS"
+        fi
+        echo "verdict=${VERDICT}" >> "${GITHUB_OUTPUT}"
+        echo "certificate_path=${INPUT_OUTPUT_JSON}" >> "${GITHUB_OUTPUT}"
+        echo "summary_path=${INPUT_OUTPUT_MD}" >> "${GITHUB_OUTPUT}"
+        exit ${RC}

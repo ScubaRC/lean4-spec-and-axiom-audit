@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.1.0",
+  "tool": "lean4-spec-and-axiom-audit",
+  "tool_version": "1.0.0",
+  "digest_notice": "Unsigned deterministic SHA-256 content digest over canonical sorted JSON audit fields (excludes volatile host filesystem paths and wall-clock timings); not a cryptographic PKI signature and not a proof of semantic specification completeness.",
+  "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "lean_internal_version": "4.34.1",
+  "audited_modules": [
+    "SampleProtocolSpec"
+  ],
+  "explicit_roots": [],
+  "signature_count": 1,
+  "signatures": [
+    {
+      "name": "SampleProtocolSpec.modulus_succ_valid",
+      "module": "SampleProtocolSpec",
+      "kind": "thm",
+      "is_unsafe": false,
+      "level_params": [],
+      "pp_display": "\u2200 (k : Nat), SampleProtocolSpec.NonZeroModulus (k + 1)",
+      "pp_canonical": "\u2200 (k : Nat), SampleProtocolSpec.NonZeroModulus (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) k (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))",
+      "pp_display_sha256": "02baccc6c5eee65d1f4d88eac0346b8a615580cdd43557e5fad9fb12cfbceed5",
+      "pp_canonical_sha256": "0f3d6245a492dea9b6e9db00f157e7eabf23881e85c9976452b28e001ae9fd32",
+      "alpha_type_sha256": "7389f6d5f33fbf6fc17a56613c2286aaf90f5187a96a9363aa03dc8c203f0d91",
+      "spec_deps_count": 1,
+      "spec_deps_sha256": "03ba1f22c6205638ee1ba0df6c5a15b26ab049cc931fca653a73e45c193c6f8a",
+      "spec_deps": [
+        {
+          "name": "SampleProtocolSpec.NonZeroModulus",
+          "module": "SampleProtocolSpec",
+          "kind": "defn",
+          "is_unsafe": false,
+          "implemented_by": "",
+          "is_extern": false,
+          "level_params": [],
+          "type_ast_sha256": "491c87f6f85f3b07fe7f160303438db820a430f01e4b7735a8297ec817d88a49",
+          "value_ast_sha256": "2b4efde95aa95ac10a9a056933e65902e9b81676a2fdc73a436f99ec8f4d654d"
+        }
+      ],
+      "signature_lock_sha256": "12cbb5b7719d06a7b2ca0e04d5b17adde93773fcf2c6b8d2bea60150bb02bf1c"
+    }
+  ],
+  "content_sha256": "369bd78e38f2177f4fbac4bb6c5b177ed1701939406fb6b625126e27ba8acf9d"
+}
